@@ -32,7 +32,8 @@ export default class UniMenuExtension extends Extension {
     }
 
     disable() {
-        this._dataUpdater.stopAutoUpdate();
+        this._dataUpdater.destroy();
+        this._dataUpdater = null;
 
         if (this._sleepSignalId) {
             Gio.DBus.system.signal_unsubscribe(this._sleepSignalId);

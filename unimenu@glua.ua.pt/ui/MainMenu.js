@@ -15,11 +15,11 @@ export class MainMenu {
         this.view = new St.BoxLayout({ vertical: true });
 
         /* Título */
-        this.titleLabel = new St.Label({ text: 'UniMenu', style_class: 'title' });
+        this.titleLabel = new St.Label({ text: 'UniMenu', style_class: 'unimenu-title' });
         this.view.add_child(this.titleLabel);
 
         /* Lista das cantinas */
-        const canteensLabel = new St.Label({ text: 'Cantinas', style_class: 'section-label' });
+        const canteensLabel = new St.Label({ text: 'Cantinas', style_class: 'unimenu-section-label' });
         this.view.add_child(canteensLabel);
         
         this.canteensView = new St.BoxLayout({ vertical: true });
@@ -29,13 +29,13 @@ export class MainMenu {
         this._renderCanteens();
 
         /* Fica à escuta: sempre que mudares um botão nas definições, atualiza o menu! */
-        this.settings.connect('changed::active-canteens', () => {
+        this._settingsChangedId = this.settings.connect('changed::active-canteens', () => {
             this._renderCanteens();
         });
 
         /* Botão de carregar o cartão */
-        const topupBtn = new St.Button({ style_class: 'card-button', x_expand: true });        
-        topupBtn.set_child(new St.Label({ style_class: 'canteen-label', text: 'Carregar Cartão' })); 
+        const topupBtn = new St.Button({ style_class: 'unimenu-card-button', x_expand: true });        
+        topupBtn.set_child(new St.Label({ style_class: 'unimenu-canteen-label', text: 'Carregar Cartão' })); 
         
         topupBtn.connect('clicked', () => {
             Gio.AppInfo.launch_default_for_uri(MYSAS, null);
@@ -45,7 +45,7 @@ export class MainMenu {
         this.view.add_child(topupBtn);
 
         /* Caixa de botões sociais */
-        const socialsLabel = new St.Label({ text: 'Redes Sociais', style_class: 'section-label' });
+        const socialsLabel = new St.Label({ text: 'Redes Sociais', style_class: 'unimenu-section-label' });
         //this.view.add_child(socialsLabel);
         
         this.socialBox = new St.BoxLayout({
@@ -54,7 +54,7 @@ export class MainMenu {
             x_align: Clutter.ActorAlign.CENTER
         });
 
-        let currentRow = new St.BoxLayout({ vertical: false, style_class: 'new-row' });
+        let currentRow = new St.BoxLayout({ vertical: false, style_class: 'unimenu-new-row' });
         this.socialBox.add_child(currentRow);
 
         /* Limita o número de botões por linha a 4 */
@@ -65,14 +65,14 @@ export class MainMenu {
             if (currentCount >= maxButtonsPerRow) {
                 currentRow = new St.BoxLayout({
                     vertical: false,
-                    style_class: 'new-row',
+                    style_class: 'unimenu-new-row',
                     x_align: Clutter.ActorAlign.CENTER
                 });
                 this.socialBox.add_child(currentRow);
                 currentCount = 0;
             }
 
-            const btn = new St.Button({ style_class: 'social-button', reactive: true });
+            const btn = new St.Button({ style_class: 'unimenu-social-button', reactive: true });
             
             const iconFile = this.indicator.extensionDir.get_child('icons').get_child(link.icon);
 
@@ -96,6 +96,15 @@ export class MainMenu {
         //this.view.add_child(this.socialBox);
     }
 
+    /* Desliga o listener das definições (chamado quando a extensão é desativada) */
+    destroy() {
+        if (this._settingsChangedId) {
+            this.settings.disconnect(this._settingsChangedId);
+            this._settingsChangedId = null;
+        }
+        this.settings = null;
+    }
+
     _renderCanteens() {
         /* Limpa os botões antigos para quando as definições são atualizadas */
         this.canteensView.destroy_all_children();
@@ -106,8 +115,8 @@ export class MainMenu {
 
         /* Desenha as cantinas ativas */
         activeCanteens.forEach(canteen => {
-            const btn = new St.Button({ style_class: 'canteen-button', x_expand: true });
-            btn.set_child(new St.Label({ style_class: 'canteen-label', text: canteen.name }));
+            const btn = new St.Button({ style_class: 'unimenu-canteen-button', x_expand: true });
+            btn.set_child(new St.Label({ style_class: 'unimenu-canteen-label', text: canteen.name }));
             btn.connect('clicked', () => this.indicator.openMenu(canteen));
             this.canteensView.add_child(btn);
         });
