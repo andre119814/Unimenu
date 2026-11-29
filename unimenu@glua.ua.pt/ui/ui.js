@@ -27,7 +27,7 @@ export const MenuIndicator = GObject.registerClass(
             
             /* Caixa principal do Menu */
             const mainItem = new PopupMenu.PopupBaseMenuItem({ reactive: false });
-            this.mainBox = new St.BoxLayout({ vertical: true, style_class: 'canteen-list-box' });
+            this.mainBox = new St.BoxLayout({ vertical: true, style_class: 'unimenu-canteen-list-box' });
             mainItem.add_child(this.mainBox);
             this.menu.addMenuItem(mainItem);
 
@@ -43,11 +43,17 @@ export const MenuIndicator = GObject.registerClass(
             this.mainBox.add_child(this.detailView.view);
         }
 
+        destroy() {
+            this.mainMenu?.destroy();
+            this.mainMenu = null;
+            super.destroy();
+        }
+
         /* Método público chamado pelo MainMenu quando uma cantina é selecionada */
         openMenu(canteen) {
             this.currentCanteen = canteen;
 
-            this.mainBox.add_style_class_name('menu-box-expanded');
+            this.mainBox.add_style_class_name('unimenu-menu-box-expanded');
             this.mainMenu.view.hide();
             this.detailView.view.show();
 
@@ -60,7 +66,7 @@ export const MenuIndicator = GObject.registerClass(
         closeMenu() {
             this.currentCanteen = null;
 
-            this.mainBox.remove_style_class_name('menu-box-expanded');
+            this.mainBox.remove_style_class_name('unimenu-menu-box-expanded');
             this.detailView.view.hide();
             this.mainMenu.view.show();
         }

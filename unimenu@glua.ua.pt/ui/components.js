@@ -3,8 +3,8 @@ import Clutter from 'gi://Clutter';
 
 /* Função auxiliar para criar o cartão de ementa (SOPA ou PRATOS) */
 export function createCard(title, description) {
-    const box = new St.BoxLayout({ vertical: true, style_class: 'food-card' });
-    box.add_child(new St.Label({ text: title, style_class: 'card-title' }));
+    const box = new St.BoxLayout({ vertical: true, style_class: 'unimenu-food-card' });
+    box.add_child(new St.Label({ text: title, style_class: 'unimenu-card-title' }));
 
     const contentLabel = new St.Label({ text: description });
     contentLabel.clutter_text.line_wrap = true;
@@ -15,12 +15,12 @@ export function createCard(title, description) {
 
 /* Função auxiliar para criar o label de tipo de comida */
 export function createDishRow(labelText, dishName, price, cssBadge) {
-    const row = new St.BoxLayout({ vertical: false, style_class: 'dish-row' });
+    const row = new St.BoxLayout({ vertical: false, style_class: 'unimenu-dish-row' });
 
     if (labelText) {
         const badge = new St.Label({
             text: labelText,
-            style_class: `badge ${cssBadge}`,
+            style_class: `unimenu-badge ${cssBadge}`,
             y_align: Clutter.ActorAlign.START
         });
         row.add_child(badge);
@@ -28,7 +28,7 @@ export function createDishRow(labelText, dishName, price, cssBadge) {
     
     const nameLabel = new St.Label({
         text: dishName,
-        style_class: 'dish-name',
+        style_class: 'unimenu-dish-name',
         y_align: Clutter.ActorAlign.START,
     });
     nameLabel.clutter_text.line_wrap = true;
@@ -39,7 +39,7 @@ export function createDishRow(labelText, dishName, price, cssBadge) {
 
     const priceLabel = new St.Label({
         text: price,
-        style_class: 'dish-price',
+        style_class: 'unimenu-dish-price',
         y_align: Clutter.ActorAlign.START,
     });
     row.add_child(priceLabel);

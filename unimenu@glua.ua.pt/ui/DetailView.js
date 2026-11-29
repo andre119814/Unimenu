@@ -23,19 +23,19 @@ export class DetailView {
 
         /* Botão de voltar (esquerda) */
         const leftBox = new St.BoxLayout({ x_expand: true, x_align: Clutter.ActorAlign.START, y_align: Clutter.ActorAlign.CENTER });
-        const btnBack = new St.Button({ style_class: 'back-button', reactive: true, y_align: Clutter.ActorAlign.CENTER });
+        const btnBack = new St.Button({ style_class: 'unimenu-back-button', reactive: true, y_align: Clutter.ActorAlign.CENTER });
         const backIcon = new St.Icon({ icon_name: 'go-previous-symbolic', icon_size: 16 });
         btnBack.set_child(backIcon);
         btnBack.connect('clicked', () => this.indicator.closeMenu());
         leftBox.add_child(btnBack);
 
         /* Nome da cantina (centro) */
-        this.labelCanteenName = new St.Label({ text: '', style_class: 'canteen-title', y_align: Clutter.ActorAlign.CENTER });
+        this.labelCanteenName = new St.Label({ text: '', style_class: 'unimenu-canteen-title', y_align: Clutter.ActorAlign.CENTER });
 
         /* Botão invisível na direita para facilitar o alinhamento */
         const rightBox = new St.BoxLayout({ x_expand: true, x_align: Clutter.ActorAlign.END, y_align: Clutter.ActorAlign.CENTER });
         const dummyIcon = new St.Icon({ icon_name: 'go-previous-symbolic', icon_size: 16 });
-        const dummyBtn = new St.Button({ style_class: 'back-button', reactive: false, opacity: 0 });
+        const dummyBtn = new St.Button({ style_class: 'unimenu-back-button', reactive: false, opacity: 0 });
         dummyBtn.set_child(dummyIcon);
         rightBox.add_child(dummyBtn);
 
@@ -46,15 +46,15 @@ export class DetailView {
         this.view.add_child(headerBox);
 
         /* Datas */
-        this.dateNavBox = new St.BoxLayout({ style_class: 'date-navigator' });
+        this.dateNavBox = new St.BoxLayout({ style_class: 'unimenu-date-navigator' });
 
         const iconPrev = new St.Icon({ icon_name: 'go-previous-symbolic', icon_size: 16 });
-        this.btnPrev = new St.Button({ style_class: 'nav-arrow-button', reactive: true, y_align: Clutter.ActorAlign.CENTER });
+        this.btnPrev = new St.Button({ style_class: 'unimenu-nav-arrow-button', reactive: true, y_align: Clutter.ActorAlign.CENTER });
         this.btnPrev.set_child(iconPrev);
 
         this.dateLabel = new St.Label({ text: 'A carregar...', x_expand: true, x_align: Clutter.ActorAlign.CENTER });
 
-        this.btnNext = new St.Button({ style_class: 'nav-arrow-button', reactive: true, y_align: Clutter.ActorAlign.CENTER });
+        this.btnNext = new St.Button({ style_class: 'unimenu-nav-arrow-button', reactive: true, y_align: Clutter.ActorAlign.CENTER });
         const iconNext = new St.Icon({ icon_name: 'go-next-symbolic', icon_size: 16 });
         this.btnNext.set_child(iconNext);
 
@@ -68,9 +68,9 @@ export class DetailView {
         this.btnNext.connect('clicked', () => this._changeDay(1));
 
         /* Botões de almoço/jantar */
-        this.tabsBox = new St.BoxLayout({ style_class: 'meal-tabs-box', vertical: false });
-        this.btnLunch = new St.Button({ child: new St.Label({ text: 'Almoço', style_class: 'meal-tab-label' }), style_class: 'meal-tab meal-tab-active', x_expand: true, reactive: true });
-        this.btnDinner = new St.Button({ child: new St.Label({ text: 'Jantar', style_class: 'meal-tab-label' }), style_class: 'meal-tab', x_expand: true, reactive: true });
+        this.tabsBox = new St.BoxLayout({ style_class: 'unimenu-meal-tabs-box', vertical: false });
+        this.btnLunch = new St.Button({ child: new St.Label({ text: 'Almoço', style_class: 'unimenu-meal-tab-label' }), style_class: 'unimenu-meal-tab unimenu-meal-tab-active', x_expand: true, reactive: true });
+        this.btnDinner = new St.Button({ child: new St.Label({ text: 'Jantar', style_class: 'unimenu-meal-tab-label' }), style_class: 'unimenu-meal-tab', x_expand: true, reactive: true });
 
         /* Botões de alternar de refeição (almoço ou jantar) */
         this.btnLunch.connect('clicked', () => this._changeMeal('lunch'));
@@ -103,7 +103,7 @@ export class DetailView {
                 ? 'A carregar ementas...'
                 : 'Ementa indisponível.';
             
-            this.foodContainer.add_child(new St.Label({ text: errorText, style_class: 'unavailable-label' }));
+            this.foodContainer.add_child(new St.Label({ text: errorText, style_class: 'unimenu-unavailable-label' }));
         }
     }
 
@@ -135,11 +135,11 @@ export class DetailView {
         this.currentMeal = type;
 
         if (type === 'lunch') {
-            this.btnLunch.add_style_class_name('meal-tab-active');
-            this.btnDinner.remove_style_class_name('meal-tab-active');
+            this.btnLunch.add_style_class_name('unimenu-meal-tab-active');
+            this.btnDinner.remove_style_class_name('unimenu-meal-tab-active');
         } else {
-            this.btnDinner.add_style_class_name('meal-tab-active');
-            this.btnLunch.remove_style_class_name('meal-tab-active');
+            this.btnDinner.add_style_class_name('unimenu-meal-tab-active');
+            this.btnLunch.remove_style_class_name('unimenu-meal-tab-active');
         }
 
         this._renderFood();
@@ -159,15 +159,15 @@ export class DetailView {
 
         if (!currentMealData || currentMealData.status !== 'available') {
             const mealName = this.currentMeal === 'lunch' ? 'o almoço' : 'o jantar';
-            this.foodContainer.add_child(new St.Label({ text: `Sem ementa para ${mealName} neste dia.`, style_class: 'unavailable-label' }));
+            this.foodContainer.add_child(new St.Label({ text: `Sem ementa para ${mealName} neste dia.`, style_class: 'unimenu-unavailable-label' }));
             return;
         }
 
         let sopaCard = null;
         let extrasList = [];
         let hasDishes = false;
-        const dishesBox = new St.BoxLayout({ vertical: true, style_class: 'food-card' });
-        dishesBox.add_child(new St.Label({ text: 'PRATOS', style_class: 'card-title' }));
+        const dishesBox = new St.BoxLayout({ vertical: true, style_class: 'unimenu-food-card' });
+        dishesBox.add_child(new St.Label({ text: 'PRATOS', style_class: 'unimenu-card-title' }));
 
         for (let item of currentMealData.items) {
             /* Ignora entradas inválidas */
@@ -211,33 +211,33 @@ export class DetailView {
                     switch (item.category) {
                         case 'meat':
                             label = 'Carne';
-                            badgeClass = 'badge-meat';
+                            badgeClass = 'unimenu-badge-meat';
                             price = PRICE_NORMAL;
                             break;
                         case 'fish':
                             label = 'Peixe';
-                            badgeClass = 'badge-fish';
+                            badgeClass = 'unimenu-badge-fish';
                             price = PRICE_NORMAL;
                             break;
                         case 'vegetarian':
                             label = 'Vegetariano';
-                            badgeClass = 'badge-veg';
+                            badgeClass = 'unimenu-badge-veg';
                             price = PRICE_NORMAL;
                             break;
                         case 'diet':
                             label = 'Dieta';
-                            badgeClass = 'badge-diet';
+                            badgeClass = 'unimenu-badge-diet';
                             price = PRICE_NORMAL;
                             break;
 
                         default:
                             if (item.tier === 'normal') {
                                 label = 'Normal';
-                                badgeClass = 'badge-normal';
+                                badgeClass = 'unimenu-badge-normal';
                                 price = PRICE_NORMAL;
                             } else if (item.tier === 'option') {
                                 label = 'Opção';
-                                badgeClass = 'badge-option';
+                                badgeClass = 'unimenu-badge-option';
                                 price = PRICE_OPTION;
                             }
                     }

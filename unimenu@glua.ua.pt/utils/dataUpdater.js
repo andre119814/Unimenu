@@ -28,6 +28,13 @@ export class DataUpdater {
         this._clearTimeout('_retryTimeoutId');
     }
 
+    /* Para tudo e larga a referência ao indicador (chamado no disable) */
+    destroy() {
+        this._destroyed = true;
+        this.stopAutoUpdate();
+        this._indicator = null;
+    }
+
     /* Função para limpar temporizadores */
     _clearTimeout(timer) {
         if (this[timer]) {
@@ -62,6 +69,9 @@ export class DataUpdater {
         let url = `${SERVER}?from=${fromDate}&to=${toDate}&canteens=${cantinasIds}`;
 
         let canteenData = await fetchServerData(url);
+
+        /* A extensão pode ter sido desativada durante o download */
+        if (this._destroyed) return;
 
         if (canteenData && canteenData.canteens) {
             for (let canteen of canteenData.canteens) {
